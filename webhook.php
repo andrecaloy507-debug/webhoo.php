@@ -1,27 +1,21 @@
-export default {
-  async fetch(request, env, ctx) {
-    const VERIFY_TOKEN = "Jafran_Store";
-    const url = new URL(request.url);
+export default function handler(req, res) {
+  const VERIFY_TOKEN = 'Jafran_Store';
 
-    // 1. Verifikasi Webhook dari Meta (GET)
-    if (request.method === "GET") {
-      const mode = url.searchParams.get("hub.mode");
-      const token = url.searchParams.get("hub.verify_token");
-      const challenge = url.searchParams.get("hub.challenge");
+  if (req.method === 'GET') {
+    const mode = req.query['hub.mode'];
+    const token = req.query['hub.verify_token'];
+    const challenge = req.query['hub.challenge'];
 
-      if (mode === "subscribe" && token === VERIFY_TOKEN) {
-        return new Response(challenge ?? "", { status: 200 });
-      }
-      return new Response("Forbidden", { status: 403 });
+    if (mode === 'subscribe' && token === VERIFY_TOKEN) {
+      return res.status(200).send(challenge);
     }
+    return res.status(403).send('Forbidden');
+  }
 
-    // 2. Menerima event/payload dari Meta (POST)
-    if (request.method === "POST") {
-      const rawBody = await request.text();
-      console.log("WEBHOOK_PAYLOAD:", rawBody);
-      return new Response("EVENT_RECEIVED", { status: 200 });
-    }
+  if (req.method === 'POST') {
+    console.log('PESAN MASUK DARI WHATSAPP:', JSON.stringify(req.body, null, 2));
+    return res.status(200).send('EVENT_RECEIVED');
+  }
 
-    return new Response("Method Not Allowed", { status: 405 });
-  },
-};
+  return res.status(405).send('Method Not Allowed');
+}
